@@ -8,27 +8,44 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
+
       - name: Set up Java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
+
+      - name: Back up M.S.G. source code
+        run: |
+          mkdir -p /tmp/msg-backup
+          cp lib/main.dart /tmp/msg-backup/main.dart
+
       - name: Generate Android project files
         run: flutter create --platforms=android --org com.msgstudyguide --project-name msg_study_guide .
+
+      - name: Restore M.S.G. source code
+        run: cp /tmp/msg-backup/main.dart lib/main.dart
+
       - name: Set Android app display name
-        run: sed -i 's/android:label="msg_study_guide"/android:label="M.S.G. - My Study Guide"/' android/app/src/main/AndroidManifest.xml
+        run: |
+          sed -i 's/android:label="msg_study_guide"/android:label="M.S.G. - My Study Guide"/' android/app/src/main/AndroidManifest.xml
+
       - name: Get packages
         run: flutter pub get
+
       - name: Build release APK
         run: flutter build apk --release
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
