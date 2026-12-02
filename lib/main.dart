@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 const pink = Color(0xFFFF6095);
@@ -6,153 +7,1538 @@ const green = Color(0xFF2F5920);
 const ink = Color(0xFF263126);
 const paper = Color(0xFFFFFBFC);
 
-void main() => runApp(const MSGApp());
+void main() {
+  runApp(const MSGApp());
+}
 
 class MSGApp extends StatelessWidget {
   const MSGApp({super.key});
+
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: 'M.S.G. – My Study Guide',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          scaffoldBackgroundColor: paper,
-          colorScheme: ColorScheme.fromSeed(seedColor: pink, primary: pink, secondary: green, surface: paper),
-          appBarTheme: const AppBarTheme(backgroundColor: paper, foregroundColor: ink, elevation: 0, centerTitle: false),
-          inputDecorationTheme: InputDecorationTheme(
-            filled: true, fillColor: Colors.white,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-          ),
-          cardTheme: CardThemeData(color: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22))),
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'M.S.G. - My Study Guide',
+      theme: ThemeData(
+        useMaterial3: true,
+        scaffoldBackgroundColor: paper,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: pink,
+          primary: pink,
+          secondary: green,
+          surface: paper,
         ),
-        home: const MainShell(),
-      );
+        appBarTheme: const AppBarTheme(
+          backgroundColor: paper,
+          foregroundColor: ink,
+          elevation: 0,
+        ),
+      ),
+      home: const MainShell(),
+    );
+  }
 }
+
+// MAIN NAVIGATION
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
+
   @override
   State<MainShell> createState() => _MainShellState();
 }
 
 class _MainShellState extends State<MainShell> {
-  int tab = 0;
-  String student = 'Alex Student';
-  String learningStyle = 'Visual + Read/Write';
-  final pages = const [HomePage(), StylesPage(), StudyPage(), ProgressPage()];
-  final titles = const ['Good day, Alex!', 'Learning Styles', 'Study Guide', 'My Progress'];
+  int selectedIndex = 0;
 
-  void go(int index) => setState(() => tab = index);
+  final List<Widget> pages = const [
+    HomePage(),
+    StylesPage(),
+    StudyPage(),
+    ProgressPage(),
+  ];
+
+  final List<String> titles = [
+    'My Study Guide',
+    'Learning Styles',
+    'Study Guide',
+    'My Progress',
+  ];
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: Row(children: [
-            Container(width: 38, height: 38, decoration: BoxDecoration(color: softPink, borderRadius: BorderRadius.circular(13)), child: const Center(child: Text('🐼', style: TextStyle(fontSize: 23)))),
-            const SizedBox(width: 10),
-            const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('M.S.G.', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: green, height: 1.1)), Text('MY STUDY GUIDE', style: TextStyle(fontSize: 9, letterSpacing: 1.5, color: Colors.black54, fontWeight: FontWeight.w700))]),
-          ]),
-          actions: [IconButton(onPressed: () => _profile(context), icon: const CircleAvatar(backgroundColor: softPink, child: Icon(Icons.person_rounded, color: green))) , const SizedBox(width: 8)],
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          titles[selectedIndex],
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        drawer: Drawer(child: SafeArea(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(width: double.infinity, padding: const EdgeInsets.all(22), color: softPink, child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('🐼', style: TextStyle(fontSize: 48)), Text('My Study Guide', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20, color: green)), Text('Learn in the way that works for you.', style: TextStyle(color: green))])),
-          const SizedBox(height: 10),
-          _drawerItem(Icons.home_rounded, 'Home', 0), _drawerItem(Icons.palette_outlined, 'Learning Styles', 1), _drawerItem(Icons.menu_book_rounded, 'Study Guide', 2), _drawerItem(Icons.insights_rounded, 'Progress', 3),
-          const Divider(height: 28),
-          ListTile(leading: const Icon(Icons.assignment_outlined), title: const Text('Take VARK assessment'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => AssessmentPage(onFinish: (s) { setState(() => learningStyle = s); }))); }),
-          ListTile(leading: const Icon(Icons.person_outline), title: const Text('My account'), onTap: () { Navigator.pop(context); _profile(context); }),
-          const Spacer(), const Padding(padding: EdgeInsets.all(18), child: Text('PROTOTYPE VERSION 0.1.0', style: TextStyle(fontSize: 10, letterSpacing: 1.2, color: Colors.black45, fontWeight: FontWeight.bold)))
-        ]))),
-        body: IndexedStack(index: tab, children: pages),
-        bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: go, backgroundColor: Colors.white, indicatorColor: softPink.withOpacity(.8), destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: 'Styles'),
-          NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Study'),
-          NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: 'Progress'),
-        ]),
-      );
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () {
+              showModalBottomSheet(
+                context: context,
+                builder: (context) => const ProfileSheet(),
+              );
+            },
+          ),
+        ],
+      ),
+      drawer: Drawer(
+        backgroundColor: paper,
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            DrawerHeader(
+              decoration: const BoxDecoration(color: softPink),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: const [
+                  Icon(Icons.menu_book, size: 45, color: green),
+                  SizedBox(height: 10),
+                  Text(
+                    'M.S.G.',
+                    style: TextStyle(
+                      fontSize: 25,
+                      fontWeight: FontWeight.bold,
+                      color: green,
+                    ),
+                  ),
+                  Text('My Study Guide'),
+                ],
+              ),
+            ),
+            _drawerItem(Icons.home, 'Home', 0),
+            _drawerItem(Icons.psychology, 'Learning Styles', 1),
+            _drawerItem(Icons.menu_book, 'Study Guide', 2),
+            _drawerItem(Icons.trending_up, 'My Progress', 3),
+          ],
+        ),
+      ),
+      body: IndexedStack(
+        index: selectedIndex,
+        children: pages,
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => selectedIndex = index);
+        },
+        backgroundColor: Colors.white,
+        indicatorColor: softPink,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home, color: green),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.psychology_outlined),
+            selectedIcon: Icon(Icons.psychology, color: green),
+            label: 'Styles',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.menu_book_outlined),
+            selectedIcon: Icon(Icons.menu_book, color: green),
+            label: 'Study',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.bar_chart_outlined),
+            selectedIcon: Icon(Icons.bar_chart, color: green),
+            label: 'Progress',
+          ),
+        ],
+      ),
+    );
+  }
 
-  Widget _drawerItem(IconData icon, String label, int index) => ListTile(leading: Icon(icon, color: tab == index ? pink : green), title: Text(label, style: TextStyle(fontWeight: tab == index ? FontWeight.bold : FontWeight.w500)), selected: tab == index, onTap: () { Navigator.pop(context); go(index); });
-  void _profile(BuildContext context) => showModalBottomSheet(context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => Padding(padding: const EdgeInsets.fromLTRB(22, 8, 22, 30), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('My Account', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: green)), const SizedBox(height: 18), const CircleAvatar(radius: 34, backgroundColor: softPink, child: Icon(Icons.person, color: green, size: 35)), const SizedBox(height: 12), Text(student, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)), const Text('Grade 6 • Student account'), const SizedBox(height: 12), Text('Learning preference: $learningStyle'), const SizedBox(height: 12), const Text('This is a sample profile for the classroom prototype.', style: TextStyle(color: Colors.black54)), const SizedBox(height: 8)])));
+  Widget _drawerItem(IconData icon, String title, int index) {
+    return ListTile(
+      leading: Icon(icon, color: green),
+      title: Text(title),
+      selected: selectedIndex == index,
+      onTap: () {
+        setState(() => selectedIndex = index);
+        Navigator.pop(context);
+      },
+    );
+  }
 }
+
+// PROFILE
+
+class ProfileSheet extends StatelessWidget {
+  const ProfileSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const CircleAvatar(
+            radius: 35,
+            backgroundColor: softPink,
+            child: Icon(Icons.person, color: green, size: 40),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Student Profile',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          const Text('Welcome to My Study Guide!'),
+          const SizedBox(height: 20),
+          const Text('M.S.G. Prototype Version 1.0'),
+          const SizedBox(height: 20),
+        ],
+      ),
+    );
+  }
+}
+
+// HOME PAGE
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
+
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 28), children: [
-    Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(gradient: const LinearGradient(colors: [softPink, Color(0xFFFFEAF0)], begin: Alignment.topLeft, end: Alignment.bottomRight), borderRadius: BorderRadius.circular(26)), child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('YOUR PERSONAL STUDY COMPANION', style: TextStyle(fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900, color: green)), const SizedBox(height: 9), const Text('Make learning\nyour own.', style: TextStyle(fontSize: 27, height: 1.08, fontWeight: FontWeight.w900, color: green)), const SizedBox(height: 9), const Text('Explore, understand, and grow one lesson at a time.', style: TextStyle(color: green, fontSize: 12)), const SizedBox(height: 15), FilledButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LessonPage())), icon: const Icon(Icons.play_arrow_rounded), label: const Text('Continue studying'), style: FilledButton.styleFrom(backgroundColor: green, foregroundColor: Colors.white))]), const SizedBox(width: 8), const Text('🐼📖', style: TextStyle(fontSize: 67)))]),
-    const SizedBox(height: 22), const SectionHeading('Your learning snapshot', 'A little progress adds up.'), const SizedBox(height: 12),
-    Row(children: [Expanded(child: StatCard(icon: Icons.local_fire_department_outlined, value: '4 days', label: 'Study streak', tint: const Color(0xFFFFF0D9))), const SizedBox(width: 10), Expanded(child: StatCard(icon: Icons.menu_book_outlined, value: '12', label: 'Lessons studied', tint: const Color(0xFFE8F2E4))), const SizedBox(width: 10), Expanded(child: StatCard(icon: Icons.stars_outlined, value: '86%', label: 'Quiz average', tint: const Color(0xFFFFEAF0)))]),
-    const SizedBox(height: 22), const SectionHeading('Made for the way you learn', 'Your current sample preference'), const SizedBox(height: 12),
-    Card(child: Padding(padding: const EdgeInsets.all(17), child: Row(children: [Container(width: 48, height: 48, decoration: BoxDecoration(color: softPink, borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.visibility_outlined, color: green)), const SizedBox(width: 13), const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Visual + Read/Write', style: TextStyle(fontWeight: FontWeight.w900, color: green, fontSize: 15)), Text('You may enjoy diagrams, organized notes, and written summaries.', style: TextStyle(fontSize: 11, color: Colors.black54))])), TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AssessmentPage(onFinish: (_) {}))), child: const Text('Retake'))]))),
-    const SizedBox(height: 22), const SectionHeading('Pick up where you left off', 'Your recent study materials'), const SizedBox(height: 12),
-    LessonTile(title: 'The Water Cycle', subtitle: 'Science • Grade 6 • 8 min read', icon: Icons.water_drop_outlined, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LessonPage()))), const SizedBox(height: 10), LessonTile(title: 'Fractions and Decimals', subtitle: 'Mathematics • Grade 6 • 10 min read', icon: Icons.calculate_outlined, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LessonPage()))),
-    const SizedBox(height: 22), const SectionHeading('Ready for a quick check?', 'Practice what you have learned.'), const SizedBox(height: 12),
-    Card(color: const Color(0xFFEAF2E7), child: ListTile(leading: const Icon(Icons.quiz_outlined, color: green, size: 30), title: const Text('Try a sample quiz', style: TextStyle(fontWeight: FontWeight.w800, color: green)), subtitle: const Text('5 questions • Science • Easy', style: TextStyle(color: green, fontSize: 11)), trailing: const Icon(Icons.arrow_forward_ios, color: green, size: 16), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QuizPage())))),
-  ]);
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: softPink,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Learn at your own pace!',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: green,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Discover how you learn best and make studying easier.',
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AssessmentPage(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.play_arrow),
+                label: const Text('Take Learning Assessment'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: green,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        const SectionHeading(title: 'Your Overview'),
+        const SizedBox(height: 12),
+        const Row(
+          children: [
+            Expanded(
+              child: StatCard(
+                icon: Icons.menu_book,
+                title: 'Lessons',
+                value: '5',
+              ),
+            ),
+            SizedBox(width: 10),
+            Expanded(
+              child: StatCard(
+                icon: Icons.quiz,
+                title: 'Quizzes',
+                value: '3',
+              ),
+            ),
+            SizedBox(width: 10),
+            Expanded(
+              child: StatCard(
+                icon: Icons.star,
+                title: 'Average',
+                value: '85%',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        const SectionHeading(title: 'Your Learning Preference'),
+        const SizedBox(height: 12),
+        Card(
+          color: Colors.white,
+          child: ListTile(
+            leading: const CircleAvatar(
+              backgroundColor: softPink,
+              child: Icon(Icons.visibility, color: green),
+            ),
+            title: const Text(
+              'Visual + Read/Write',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            subtitle: const Text('Your sample learning preference'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const AssessmentPage(),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 24),
+        const SectionHeading(title: 'Continue Learning'),
+        const SizedBox(height: 12),
+        LessonTile(
+          title: 'The Water Cycle',
+          subject: 'Science',
+          icon: Icons.water_drop,
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const LessonPage(),
+              ),
+            );
+          },
+        ),
+        LessonTile(
+          title: 'Basic Mathematics',
+          subject: 'Mathematics',
+          icon: Icons.calculate,
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const LessonPage(),
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 20),
+      ],
+    );
+  }
 }
+
+// LEARNING STYLES PAGE
 
 class StylesPage extends StatelessWidget {
   const StylesPage({super.key});
+
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(20), children: [const Text('Discover different ways to learn.', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: green)), const SizedBox(height: 7), const Text('Learning preferences can help you explore useful study approaches. You can use every style, not only your top result.', style: TextStyle(color: Colors.black54, height: 1.45)), const SizedBox(height: 18),
-    StyleCard(icon: Icons.visibility_rounded, title: 'Visual', subtitle: 'Learn through seeing', color: const Color(0xFFE9F1FF), details: 'Try diagrams, maps, timelines, labeled illustrations, color coding, and short educational videos.'), const SizedBox(height: 12),
-    StyleCard(icon: Icons.headphones_rounded, title: 'Auditory', subtitle: 'Learn through listening and discussion', color: const Color(0xFFFFF0D9), details: 'Try listening to explanations, discussing ideas, reading notes aloud, and using text-to-speech.'), const SizedBox(height: 12),
-    StyleCard(icon: Icons.edit_note_rounded, title: 'Reading / Writing', subtitle: 'Learn through words and notes', color: const Color(0xFFFFEAF0), details: 'Try written summaries, definitions, lists, flashcards, structured reviewers, and practice questions.'), const SizedBox(height: 12),
-    StyleCard(icon: Icons.touch_app_rounded, title: 'Kinesthetic', subtitle: 'Learn through doing and experience', color: const Color(0xFFEAF2E7), details: 'Try experiments, models, demonstrations, role-play, movement, and real-world practice.'), const SizedBox(height: 18),
-    FilledButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AssessmentPage(onFinish: (s) => _showResult(context, s)))), icon: const Icon(Icons.assignment_outlined), label: const Text('Take the sample assessment'), style: FilledButton.styleFrom(backgroundColor: green, minimumSize: const Size.fromHeight(52))),
-    const SizedBox(height: 10), const Text('Note: VARK is a way to reflect on preferences, not a diagnosis or a rule about how someone must learn.', textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: Colors.black45)),
-  ]);
-  void _showResult(BuildContext context, String result) => showDialog(context: context, builder: (_) => AlertDialog(title: const Text('Your sample result'), content: Text('Your leading preference: $result\n\nUse this as a starting point. Different topics may benefit from different approaches.'), actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Done'))]));
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const Text(
+          'Discover how you learn best.',
+          style: TextStyle(fontSize: 16),
+        ),
+        const SizedBox(height: 20),
+        const StyleCard(
+          icon: Icons.visibility,
+          title: 'Visual',
+          description:
+              'Learn through pictures, diagrams, videos, and visual demonstrations.',
+        ),
+        const StyleCard(
+          icon: Icons.hearing,
+          title: 'Auditory',
+          description:
+              'Learn through listening, discussions, explanations, and spoken instructions.',
+        ),
+        const StyleCard(
+          icon: Icons.menu_book,
+          title: 'Read/Write',
+          description:
+              'Learn through reading, writing notes, reviewing texts, and making lists.',
+        ),
+        const StyleCard(
+          icon: Icons.touch_app,
+          title: 'Kinesthetic',
+          description:
+              'Learn through activities, experiments, demonstrations, and hands-on experiences.',
+        ),
+        const SizedBox(height: 20),
+        FilledButton.icon(
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const AssessmentPage(),
+              ),
+            );
+          },
+          icon: const Icon(Icons.assignment),
+          label: const Text('Start VARK Assessment'),
+          style: FilledButton.styleFrom(
+            backgroundColor: pink,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.all(16),
+          ),
+        ),
+        const SizedBox(height: 16),
+        const Text(
+          'Note: Learning preferences can vary depending on the subject and situation. '
+          'This assessment is a study preference activity, not a measure of ability.',
+          style: TextStyle(color: Colors.grey, fontSize: 12),
+        ),
+      ],
+    );
+  }
 }
 
-class StudyPage extends StatefulWidget { const StudyPage({super.key}); @override State<StudyPage> createState() => _StudyPageState(); }
-class _StudyPageState extends State<StudyPage> {
-  final controller = TextEditingController();
-  String subject = 'Science';
+// STUDY PAGE
+
+class StudyPage extends StatefulWidget {
+  const StudyPage({super.key});
+
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(20), children: [const Text('What would you like to study?', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: green)), const SizedBox(height: 7), const Text('Enter a topic and choose a subject to preview a personalized study guide.', style: TextStyle(color: Colors.black54)), const SizedBox(height: 18), TextField(controller: controller, decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'e.g. The Water Cycle')), const SizedBox(height: 12), DropdownButtonFormField<String>(value: subject, decoration: const InputDecoration(labelText: 'Subject'), items: ['Science', 'Mathematics', 'English', 'Araling Panlipunan'].map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(), onChanged: (v) => setState(() => subject = v ?? 'Science')), const SizedBox(height: 13), FilledButton.icon(onPressed: () { FocusScope.of(context).unfocus(); Navigator.push(context, MaterialPageRoute(builder: (_) => LessonPage(topic: controller.text.trim().isEmpty ? 'The Water Cycle' : controller.text.trim(), subject: subject))); }, icon: const Icon(Icons.auto_awesome), label: const Text('Create sample study guide'), style: FilledButton.styleFrom(backgroundColor: pink, minimumSize: const Size.fromHeight(52))), const SizedBox(height: 24), const SectionHeading('Suggested topics', 'Start with one of these sample lessons.'), const SizedBox(height: 12), LessonTile(title: 'The Water Cycle', subtitle: 'Science • Grade 6', icon: Icons.water_drop_outlined, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LessonPage()))), const SizedBox(height: 10), LessonTile(title: 'Fractions and Decimals', subtitle: 'Mathematics • Grade 6', icon: Icons.calculate_outlined, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LessonPage(topic: 'Fractions and Decimals', subject: 'Mathematics')))), const SizedBox(height: 10), LessonTile(title: 'Parts of Speech', subtitle: 'English • Grade 6', icon: Icons.spellcheck_rounded, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LessonPage(topic: 'Parts of Speech', subject: 'English')))), const SizedBox(height: 20), Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: const Color(0xFFFFF0D9), borderRadius: BorderRadius.circular(17)), child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.info_outline, color: green), SizedBox(width: 10), Expanded(child: Text('Prototype mode: lesson generation is demonstrated using prepared sample content. Internet-based AI generation will be added in a future version.', style: TextStyle(fontSize: 11, color: green, height: 1.4)))]))]);
+  State<StudyPage> createState() => _StudyPageState();
 }
+
+class _StudyPageState extends State<StudyPage> {
+  final TextEditingController topicController = TextEditingController();
+  String selectedSubject = 'Science';
+
+  final List<String> subjects = [
+    'Science',
+    'Mathematics',
+    'English',
+    'Filipino',
+    'Social Studies',
+  ];
+
+  @override
+  void dispose() {
+    topicController.dispose();
+    super.dispose();
+  }
+
+  void openLesson() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const LessonPage(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const Text(
+          'What would you like to study today?',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 16),
+        DropdownButtonFormField<String>(
+          value: selectedSubject,
+          decoration: const InputDecoration(
+            labelText: 'Select Subject',
+            border: OutlineInputBorder(),
+          ),
+          items: subjects.map((subject) {
+            return DropdownMenuItem(
+              value: subject,
+              child: Text(subject),
+            );
+          }).toList(),
+          onChanged: (value) {
+            if (value != null) {
+              setState(() => selectedSubject = value);
+            }
+          },
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: topicController,
+          decoration: InputDecoration(
+            labelText: 'Enter a topic',
+            hintText: 'Example: The Water Cycle',
+            border: const OutlineInputBorder(),
+            suffixIcon: IconButton(
+              icon: const Icon(Icons.search),
+              onPressed: openLesson,
+            ),
+          ),
+          onSubmitted: (_) => openLesson(),
+        ),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          onPressed: openLesson,
+          icon: const Icon(Icons.menu_book),
+          label: const Text('Generate Study Guide'),
+          style: FilledButton.styleFrom(
+            backgroundColor: green,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.all(16),
+          ),
+        ),
+        const SizedBox(height: 28),
+        const SectionHeading(title: 'Sample Study Materials'),
+        const SizedBox(height: 12),
+        LessonTile(
+          title: 'The Water Cycle',
+          subject: 'Science',
+          icon: Icons.water_drop,
+          onTap: openLesson,
+        ),
+        LessonTile(
+          title: 'Basic Mathematics',
+          subject: 'Mathematics',
+          icon: Icons.calculate,
+          onTap: openLesson,
+        ),
+        LessonTile(
+          title: 'Parts of Speech',
+          subject: 'English',
+          icon: Icons.text_fields,
+          onTap: openLesson,
+        ),
+        const SizedBox(height: 16),
+        const Text(
+          'This prototype currently uses sample study material. '
+          'Automatic content generation and file uploads are not connected yet.',
+          style: TextStyle(fontSize: 12, color: Colors.grey),
+        ),
+      ],
+    );
+  }
+}
+
+// PROGRESS PAGE
 
 class ProgressPage extends StatelessWidget {
   const ProgressPage({super.key});
+
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(20), children: [const Text('Your progress matters.', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: green)), const SizedBox(height: 7), const Text('A snapshot of your sample learning activity.', style: TextStyle(color: Colors.black54)), const SizedBox(height: 18), Row(children: [Expanded(child: StatCard(icon: Icons.quiz_outlined, value: '8', label: 'Quizzes taken', tint: const Color(0xFFE8F2E4))), const SizedBox(width: 10), Expanded(child: StatCard(icon: Icons.track_changes, value: '86%', label: 'Average score', tint: const Color(0xFFFFEAF0)))]), const SizedBox(height: 22), const SectionHeading('Recent quiz results', 'Keep practicing to improve.'), const SizedBox(height: 12), _result('The Water Cycle', 'Science • Today', '9 / 10', '90%'), _result('Fractions and Decimals', 'Mathematics • Yesterday', '8 / 10', '80%'), _result('Parts of Speech', 'English • Nov 28', '9 / 10', '90%'), const SizedBox(height: 22), const SectionHeading('Study activity', 'Your recent learning history.'), const SizedBox(height: 12), const LessonTileStatic(title: 'The Water Cycle', subtitle: 'Opened today • 8 minutes', icon: Icons.water_drop_outlined), const SizedBox(height: 9), const LessonTileStatic(title: 'Fractions and Decimals', subtitle: 'Opened yesterday • 10 minutes', icon: Icons.calculate_outlined), const SizedBox(height: 22), Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: softPink.withOpacity(.55), borderRadius: BorderRadius.circular(20)), child: const Text('🌱  Small steps lead to big progress. Review the topics you find challenging and celebrate what you have learned!', style: TextStyle(color: green, fontWeight: FontWeight.w600, height: 1.45)))]);
-  Widget _result(String title, String sub, String score, String percent) => Card(child: ListTile(leading: const CircleAvatar(backgroundColor: Color(0xFFEAF2E7), child: Icon(Icons.check_rounded, color: green)), title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)), subtitle: Text(sub, style: const TextStyle(fontSize: 11)), trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [Text(percent, style: const TextStyle(fontWeight: FontWeight.w900, color: green, fontSize: 16)), Text(score, style: const TextStyle(fontSize: 10, color: Colors.black54))])));
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const SectionHeading(title: 'Your Learning Progress'),
+        const SizedBox(height: 16),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Overall Average',
+                  style: TextStyle(color: Colors.grey),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  '85%',
+                  style: TextStyle(
+                    fontSize: 36,
+                    fontWeight: FontWeight.bold,
+                    color: green,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                LinearProgressIndicator(
+                  value: 0.85,
+                  minHeight: 10,
+                  backgroundColor: softPink,
+                  color: pink,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 24),
+        const SectionHeading(title: 'Subject Performance'),
+        const SizedBox(height: 12),
+        const ProgressItem(subject: 'Science', score: 0.90, grade: '90%'),
+        const ProgressItem(
+          subject: 'Mathematics',
+          score: 0.82,
+          grade: '82%',
+        ),
+        const ProgressItem(subject: 'English', score: 0.88, grade: '88%'),
+        const ProgressItem(
+          subject: 'Social Studies',
+          score: 0.80,
+          grade: '80%',
+        ),
+        const SizedBox(height: 24),
+        const SectionHeading(title: 'Recent Activity'),
+        const SizedBox(height: 12),
+        const ListTile(
+          leading: CircleAvatar(
+            backgroundColor: softPink,
+            child: Icon(Icons.quiz, color: green),
+          ),
+          title: Text('Water Cycle Quiz'),
+          subtitle: Text('Completed sample quiz'),
+          trailing: Text('4/5'),
+        ),
+        const ListTile(
+          leading: CircleAvatar(
+            backgroundColor: softPink,
+            child: Icon(Icons.menu_book, color: green),
+          ),
+          title: Text('Water Cycle Lesson'),
+          subtitle: Text('Opened study material'),
+          trailing: Icon(Icons.check_circle, color: green),
+        ),
+        const Text(
+          'Progress information is sample data for demonstration purposes.',
+          style: TextStyle(fontSize: 12, color: Colors.grey),
+        ),
+      ],
+    );
+  }
 }
 
-class AssessmentPage extends StatefulWidget { final ValueChanged<String> onFinish; const AssessmentPage({super.key, required this.onFinish}); @override State<AssessmentPage> createState() => _AssessmentPageState(); }
+// VARK ASSESSMENT
+
+class AssessmentPage extends StatefulWidget {
+  const AssessmentPage({super.key});
+
+  @override
+  State<AssessmentPage> createState() => _AssessmentPageState();
+}
+
 class _AssessmentPageState extends State<AssessmentPage> {
-  int index = 0; final answers = <int>[];
-  final questions = const [
-    'When learning something new, I prefer to look at diagrams or pictures.', 'I remember information better when I hear it explained.', 'I enjoy reading instructions and writing notes.', 'I understand ideas better when I try them myself.',
-    'Maps, charts, and illustrations help me understand lessons.', 'I like discussing topics with classmates.', 'I prefer lists, written explanations, and definitions.', 'I learn well through experiments and hands-on activities.',
-    'I use colors or symbols to organize information.', 'I remember spoken explanations or stories.', 'I like making written summaries after a lesson.', 'I prefer demonstrations where I can participate.',
+  int currentQuestion = 0;
+
+  final List<int?> answers = List.filled(12, null);
+
+  final List<String> questions = [
+    'When learning something new, I prefer to:',
+    'When following instructions, I prefer:',
+    'When remembering information, I usually:',
+    'When studying for a test, I prefer:',
+    'When learning a new skill, I prefer:',
+    'When explaining something, I usually:',
+    'When solving a problem, I prefer:',
+    'When attending a lesson, I enjoy:',
+    'When remembering directions, I prefer:',
+    'When reviewing a topic, I usually:',
+    'When learning about a process, I prefer:',
+    'When working on an activity, I enjoy:',
   ];
-  @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Learning preference assessment')), body: Padding(padding: const EdgeInsets.all(22), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('GET TO KNOW HOW YOU LIKE TO LEARN', style: TextStyle(fontSize: 10, letterSpacing: 1.2, color: green, fontWeight: FontWeight.w900)), const SizedBox(height: 12), Text('Question ${index + 1} of ${questions.length}', style: const TextStyle(color: Colors.black54)), const SizedBox(height: 8), LinearProgressIndicator(value: (index + 1) / questions.length, color: pink, backgroundColor: softPink, minHeight: 7, borderRadius: BorderRadius.circular(10)), const SizedBox(height: 28), Text(questions[index], style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: green, height: 1.2)), const SizedBox(height: 10), const Text('Choose how much you agree with the statement.', style: TextStyle(color: Colors.black54)), const SizedBox(height: 20), ...['Strongly agree', 'Agree', 'Not sure', 'Disagree', 'Strongly disagree'].asMap().entries.map((e) => Padding(padding: const EdgeInsets.only(bottom: 9), child: InkWell(borderRadius: BorderRadius.circular(15), onTap: () => setState(() { if (answers.length > index) { answers[index] = e.key; } else { answers.add(e.key); } }), child: Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: answers.length > index && answers[index] == e.key ? softPink : Colors.white, borderRadius: BorderRadius.circular(15), border: Border.all(color: answers.length > index && answers[index] == e.key ? pink : Colors.black12)), child: Row(children: [Icon(answers.length > index && answers[index] == e.key ? Icons.radio_button_checked : Icons.radio_button_off, color: pink), const SizedBox(width: 12), Text(e.value, style: const TextStyle(fontWeight: FontWeight.w600))])))), const Spacer(), Row(children: [if (index > 0) OutlinedButton(onPressed: () => setState(() => index--), child: const Text('Back')), const Spacer(), FilledButton(onPressed: answers.length <= index ? null : () { if (index < questions.length - 1) { setState(() => index++); } else { final result = 'Visual + Read/Write'; widget.onFinish(result); Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => AssessmentResultPage(result: result))); } }, style: FilledButton.styleFrom(backgroundColor: green), child: Text(index == questions.length - 1 ? 'See my result' : 'Next question'))]))]));
+
+  final List<List<String>> choices = [
+    ['Look at diagrams or pictures', 'Listen to an explanation', 'Read instructions', 'Try it myself'],
+    ['See a demonstration', 'Hear someone explain', 'Read the steps', 'Perform the steps'],
+    ['Pictures and images', 'Sounds and conversations', 'Written notes', 'Things I have done'],
+    ['Watch videos', 'Listen to recordings', 'Read reviewers', 'Practice activities'],
+    ['Watch someone do it', 'Listen to instructions', 'Read a guide', 'Try it hands-on'],
+    ['Draw or show an example', 'Talk about it', 'Write an explanation', 'Demonstrate it'],
+    ['Use diagrams', 'Discuss possible answers', 'Write the steps', 'Experiment with solutions'],
+    ['Visual presentations', 'Class discussions', 'Reading materials', 'Practical activities'],
+    ['Look at a map', 'Listen to directions', 'Read written directions', 'Explore the route'],
+    ['Review diagrams', 'Discuss the topic', 'Rewrite my notes', 'Practice questions'],
+    ['See a diagram', 'Hear an explanation', 'Read a description', 'Perform an experiment'],
+    ['Create visual materials', 'Work with a group', 'Write a report', 'Build or create something'],
+  ];
+
+  void finishAssessment() {
+    final scores = [0, 0, 0, 0];
+
+    for (final answer in answers) {
+      if (answer != null) {
+        scores[answer]++;
+      }
+    }
+
+    const names = ['Visual', 'Auditory', 'Read/Write', 'Kinesthetic'];
+
+    final highest = scores.reduce((a, b) => a > b ? a : b);
+    final result = <String>[];
+
+    for (int i = 0; i < scores.length; i++) {
+      if (scores[i] == highest) {
+        result.add(names[i]);
+      }
+    }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AssessmentResultPage(
+          result: result.join(' + '),
+          scores: scores,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('VARK Assessment')),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Question ${currentQuestion + 1} of ${questions.length}',
+              style: const TextStyle(
+                color: green,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
+            LinearProgressIndicator(
+              value: (currentQuestion + 1) / questions.length,
+              color: pink,
+              backgroundColor: softPink,
+              minHeight: 8,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            const SizedBox(height: 28),
+            Text(
+              questions[currentQuestion],
+              style: const TextStyle(
+                fontSize: 21,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Expanded(
+              child: ListView.builder(
+                itemCount: 4,
+                itemBuilder: (context, index) {
+                  return Card(
+                    color: answers[currentQuestion] == index
+                        ? softPink
+                        : Colors.white,
+                    child: RadioListTile<int>(
+                      value: index,
+                      groupValue: answers[currentQuestion],
+                      activeColor: green,
+                      title: Text(choices[currentQuestion][index]),
+                      onChanged: (value) {
+                        setState(() {
+                          answers[currentQuestion] = value;
+                        });
+                      },
+                    ),
+                  );
+                },
+              ),
+            ),
+            Row(
+              children: [
+                if (currentQuestion > 0)
+                  OutlinedButton(
+                    onPressed: () {
+                      setState(() => currentQuestion--);
+                    },
+                    child: const Text('Previous'),
+                  ),
+                const Spacer(),
+                FilledButton(
+                  onPressed: answers[currentQuestion] == null
+                      ? null
+                      : () {
+                          if (currentQuestion < questions.length - 1) {
+                            setState(() => currentQuestion++);
+                          } else {
+                            finishAssessment();
+                          }
+                        },
+                  style: FilledButton.styleFrom(
+                    backgroundColor: green,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: Text(
+                    currentQuestion == questions.length - 1
+                        ? 'Finish'
+                        : 'Next',
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-class AssessmentResultPage extends StatelessWidget { final String result; const AssessmentResultPage({super.key, required this.result}); @override Widget build(BuildContext context) => Scaffold(body: SafeArea(child: Padding(padding: const EdgeInsets.all(25), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [const Text('🐼📖', style: TextStyle(fontSize: 75)), const Text('Your learning snapshot', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: green)), const SizedBox(height: 12), const Text('Your sample assessment suggests you may enjoy:', textAlign: TextAlign.center, style: TextStyle(color: Colors.black54)), const SizedBox(height: 12), Text(result, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: pink)), const SizedBox(height: 14), const Text('This prototype uses a demonstration result. In the complete app, your answers will be scored across all learning preference categories. You can still use every study mode.', textAlign: TextAlign.center, style: TextStyle(height: 1.5)), const SizedBox(height: 25), FilledButton(onPressed: () => Navigator.popUntil(context, (r) => r.isFirst), style: FilledButton.styleFrom(backgroundColor: green, minimumSize: const Size.fromHeight(52)), child: const Text('Back to M.S.G.'))])))); }
+// ASSESSMENT RESULT
 
-class LessonPage extends StatefulWidget { final String topic; final String subject; const LessonPage({super.key, this.topic = 'The Water Cycle', this.subject = 'Science'}); @override State<LessonPage> createState() => _LessonPageState(); }
-class _LessonPageState extends State<LessonPage> { bool saved = false; bool highlight = false; int mode = 0;
-  @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Study workspace'), actions: [IconButton(onPressed: () => setState(() => saved = !saved), icon: Icon(saved ? Icons.bookmark : Icons.bookmark_border, color: pink)), IconButton(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('PDF export is a planned feature in the full app.'))), icon: const Icon(Icons.picture_as_pdf_outlined))]), body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 25), children: [Text(widget.subject.toUpperCase(), style: const TextStyle(letterSpacing: 1.3, fontSize: 10, color: pink, fontWeight: FontWeight.w900)), const SizedBox(height: 7), Text(widget.topic, style: const TextStyle(fontSize: 27, height: 1.1, fontWeight: FontWeight.w900, color: green)), const SizedBox(height: 7), const Text('Grade 6 • Sample lesson • About 8 minutes', style: TextStyle(color: Colors.black54, fontSize: 11)), const SizedBox(height: 17), SegmentedButton<int>(segments: const [ButtonSegment(value: 0, label: Text('Visual'), icon: Icon(Icons.visibility_outlined)), ButtonSegment(value: 1, label: Text('Audio'), icon: Icon(Icons.headphones_outlined)), ButtonSegment(value: 2, label: Text('Notes'), icon: Icon(Icons.edit_note))], selected: {mode}, onSelectionChanged: (s) => setState(() => mode = s.first)), const SizedBox(height: 17), if (mode == 0) _visualLesson() else if (mode == 1) _audioLesson() else _notesLesson(), const SizedBox(height: 18), const SectionHeading('1. What is it?', 'Understand the main idea.'), const SizedBox(height: 9), _paragraph('The water cycle is the continuous movement of water between Earth’s surface and the atmosphere. Water changes form and moves through different stages, but the total amount of water on Earth stays nearly the same.'), const SizedBox(height: 18), const SectionHeading('2. The main stages', 'Remember these four processes.'), const SizedBox(height: 10), _stage('☀️  Evaporation', 'The Sun heats water in oceans, lakes, and rivers. Liquid water changes into water vapor.'), _stage('☁️  Condensation', 'Water vapor cools and changes into tiny liquid droplets, forming clouds.'), _stage('🌧️  Precipitation', 'Water falls from clouds as rain, snow, sleet, or hail.'), _stage('🌊  Collection', 'Water gathers in rivers, lakes, oceans, and underground. The cycle continues.'), const SizedBox(height: 18), const SectionHeading('3. Key terms', 'Words to remember.'), const SizedBox(height: 8), _term('Water vapor', 'Water in its gas form.'), _term('Condensation', 'The change from gas to liquid.'), _term('Precipitation', 'Water that falls from clouds.'), const SizedBox(height: 18), Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: const Color(0xFFFFF0D9), borderRadius: BorderRadius.circular(18)), child: const Text('💡 Remember: The Sun provides energy that drives much of the water cycle.', style: TextStyle(color: green, fontWeight: FontWeight.w700, height: 1.4))), const SizedBox(height: 18), const SectionHeading('Quick summary', 'The lesson in one minute.'), const SizedBox(height: 8), _paragraph('The water cycle moves water through evaporation, condensation, precipitation, and collection. Solar energy helps water evaporate, while cooling allows clouds to form.'), const SizedBox(height: 18), const Text('Sample reference: NASA Climate Kids – The Water Cycle (educational reference placeholder; verify source in production).', style: TextStyle(fontSize: 10, color: Colors.black45)), const SizedBox(height: 18), Row(children: [Expanded(child: OutlinedButton.icon(onPressed: () => setState(() => highlight = !highlight), icon: Icon(highlight ? Icons.highlight : Icons.highlight_alt_outlined), label: Text(highlight ? 'Highlight on' : 'Highlight tool'))), const SizedBox(width: 10), Expanded(child: FilledButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QuizPage())), icon: const Icon(Icons.quiz_outlined), label: const Text('Take quiz'), style: FilledButton.styleFrom(backgroundColor: green)))]) ]));
-  Widget _visualLesson() => Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: const Color(0xFFEAF2E7), borderRadius: BorderRadius.circular(20)), child: Column(children: [const Text('THE WATER CYCLE', style: TextStyle(fontWeight: FontWeight.w900, color: green, letterSpacing: 1.2)), const SizedBox(height: 10), const Text('☀️  →  ☁️  →  🌧️  →  🌊', style: TextStyle(fontSize: 30)), const Text('Evaporation → Condensation → Precipitation → Collection', textAlign: TextAlign.center, style: TextStyle(color: green, fontWeight: FontWeight.w600, fontSize: 11))]));
-  Widget _audioLesson() => Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: softPink.withOpacity(.55), borderRadius: BorderRadius.circular(20)), child: Column(children: [const Icon(Icons.headphones_rounded, color: green, size: 36), const SizedBox(height: 8), const Text('Listen and learn', style: TextStyle(fontWeight: FontWeight.w900, color: green)), const Text('Audio narration preview', style: TextStyle(fontSize: 11, color: green)), const SizedBox(height: 10), FilledButton.icon(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Audio playback will be available in a future version.'))), icon: const Icon(Icons.play_arrow), label: const Text('Play sample narration'), style: FilledButton.styleFrom(backgroundColor: green))]));
-  Widget _notesLesson() => Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: const Color(0xFFFFF0D9), borderRadius: BorderRadius.circular(18)), child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('STUDY NOTES', style: TextStyle(fontWeight: FontWeight.w900, color: green)), SizedBox(height: 7), Text('• Water moves continuously around Earth.\n• The Sun heats surface water.\n• Clouds form when water vapor cools.\n• Precipitation returns water to the surface.', style: TextStyle(height: 1.7, color: green))]));
-  Widget _paragraph(String text) => Container(padding: EdgeInsets.all(15), decoration: BoxDecoration(color: highlight ? const Color(0xFFFFF2A8) : Colors.white, borderRadius: BorderRadius.circular(16)), child: Text(text, style: const TextStyle(height: 1.55, fontSize: 13)));
-  Widget _stage(String title, String body) => Padding(padding: const EdgeInsets.only(bottom: 9), child: Card(child: ListTile(title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: green)), subtitle: Text(body, style: const TextStyle(height: 1.4, fontSize: 12)))));
-  Widget _term(String word, String meaning) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [const Icon(Icons.circle, color: pink, size: 8), const SizedBox(width: 10), Expanded(child: RichText(text: TextSpan(style: const TextStyle(color: ink, fontSize: 12, height: 1.4), children: [TextSpan(text: '$word: ', style: const TextStyle(fontWeight: FontWeight.bold)), TextSpan(text: meaning)])))]));
+class AssessmentResultPage extends StatelessWidget {
+  final String result;
+  final List<int> scores;
+
+  const AssessmentResultPage({
+    super.key,
+    required this.result,
+    required this.scores,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const names = ['Visual', 'Auditory', 'Read/Write', 'Kinesthetic'];
+    const icons = [
+      Icons.visibility,
+      Icons.hearing,
+      Icons.menu_book,
+      Icons.touch_app,
+    ];
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Your Results')),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const CircleAvatar(
+            radius: 45,
+            backgroundColor: softPink,
+            child: Icon(Icons.emoji_events, size: 48, color: green),
+          ),
+          const SizedBox(height: 20),
+          const Center(
+            child: Text(
+              'Assessment Complete!',
+              style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Your highest-scoring learning preference:',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            result,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 25,
+              color: green,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 28),
+          const SectionHeading(title: 'Your VARK Scores'),
+          const SizedBox(height: 12),
+          ...List.generate(4, (index) {
+            return Card(
+              child: ListTile(
+                leading: Icon(icons[index], color: green),
+                title: Text(names[index]),
+                subtitle: LinearProgressIndicator(
+                  value: scores[index] / 12,
+                  color: pink,
+                  backgroundColor: softPink,
+                ),
+                trailing: Text('${scores[index]}'),
+              ),
+            );
+          }),
+          const SizedBox(height: 16),
+          const Text(
+            'These results show your responses in this sample assessment. '
+            'They are intended to help you explore study preferences, '
+            'not to label your ability or limit how you learn.',
+            style: TextStyle(color: Colors.grey, fontSize: 12),
+          ),
+          const SizedBox(height: 24),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: green,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Back to App'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class QuizPage extends StatefulWidget { const QuizPage({super.key}); @override State<QuizPage> createState() => _QuizPageState(); }
-class _QuizPageState extends State<QuizPage> { int q = 0; int? selected; int score = 0; bool finished = false; final qs = const [ ['Which stage changes liquid water into water vapor?', ['Condensation', 'Evaporation', 'Precipitation', 'Collection'], 1, 'Evaporation happens when heat changes liquid water into water vapor.'], ['What forms when water vapor cools?', ['Clouds', 'Rocks', 'Soil', 'Waves'], 0, 'Condensation forms tiny droplets that make up clouds.'], ['What is precipitation?', ['Water soaking underground', 'Water falling from clouds', 'Water becoming vapor', 'Clouds moving'], 1, 'Precipitation includes rain, snow, sleet, and hail.'], ['What provides energy for much of the water cycle?', ['The Moon', 'The wind', 'The Sun', 'The soil'], 2, 'Solar energy heats water and helps evaporation happen.'], ['Where can collected water be found?', ['Only in clouds', 'Oceans, lakes, and rivers', 'Only in the air', 'Only in plants'], 1, 'Water collects in bodies of water and underground.'] ];
-  @override Widget build(BuildContext context) { if (finished) return _result(); final item = qs[q]; return Scaffold(appBar: AppBar(title: const Text('Science • Quick quiz')), body: Padding(padding: const EdgeInsets.all(22), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(color: softPink, borderRadius: BorderRadius.circular(20)), child: Text('QUESTION ${q + 1} OF ${qs.length}', style: const TextStyle(color: green, fontWeight: FontWeight.w900, fontSize: 10, letterSpacing: 1))), const SizedBox(height: 14), LinearProgressIndicator(value: (q + 1) / qs.length, color: pink, backgroundColor: softPink, minHeight: 7, borderRadius: BorderRadius.circular(8)), const SizedBox(height: 30), Text(item[0] as String, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: green, height: 1.2)), const SizedBox(height: 22), ...(item[1] as List<String>).asMap().entries.map((e) => Padding(padding: const EdgeInsets.only(bottom: 10), child: InkWell(onTap: () => setState(() => selected = e.key), borderRadius: BorderRadius.circular(16), child: Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: selected == e.key ? softPink : Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: selected == e.key ? pink : Colors.black12)), child: Row(children: [CircleAvatar(radius: 13, backgroundColor: selected == e.key ? pink : const Color(0xFFF1F1F1), child: Text(String.fromCharCode(65 + e.key), style: TextStyle(color: selected == e.key ? Colors.white : ink, fontSize: 11, fontWeight: FontWeight.bold))), const SizedBox(width: 12), Expanded(child: Text(e.value, style: const TextStyle(fontWeight: FontWeight.w600)))])))), const Spacer(), FilledButton(onPressed: selected == null ? null : () { if (selected == item[2]) score++; if (q < qs.length - 1) { setState(() { q++; selected = null; }); } else { setState(() => finished = true); } }, style: FilledButton.styleFrom(backgroundColor: green, minimumSize: const Size.fromHeight(53)), child: Text(q == qs.length - 1 ? 'Submit quiz' : 'Next question')))])); )
-  Widget _result() => Scaffold(appBar: AppBar(title: const Text('Quiz results')), body: Center(child: Padding(padding: const EdgeInsets.all(25), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.emoji_events_rounded, color: pink, size: 70), const Text('Well done!', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: green)), const SizedBox(height: 10), Text('$score / ${qs.length}', style: const TextStyle(fontSize: 42, fontWeight: FontWeight.w900, color: pink)), Text('${(score / qs.length * 100).round()}% score', style: const TextStyle(color: Colors.black54)), const SizedBox(height: 18), const Text('Review the lesson and try again to strengthen what you know.', textAlign: TextAlign.center), const SizedBox(height: 25), FilledButton(onPressed: () => Navigator.pop(context), style: FilledButton.styleFrom(backgroundColor: green, minimumSize: const Size.fromHeight(52)), child: const Text('Back to lesson'))]))));
+// SAMPLE LESSON
+
+class LessonPage extends StatefulWidget {
+  const LessonPage({super.key});
+
+  @override
+  State<LessonPage> createState() => _LessonPageState();
 }
 
-class SectionHeading extends StatelessWidget { final String title; final String subtitle; const SectionHeading(this.title, this.subtitle, {super.key}); @override Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: green)), Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.black54))]); }
-class StatCard extends StatelessWidget { final IconData icon; final String value; final String label; final Color tint; const StatCard({super.key, required this.icon, required this.value, required this.label, required this.tint}); @override Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 9), decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(18)), child: Column(children: [Icon(icon, color: green, size: 20), const SizedBox(height: 7), Text(value, style: const TextStyle(fontWeight: FontWeight.w900, color: green, fontSize: 16)), Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 9, color: green))])); }
-class LessonTile extends StatelessWidget { final String title; final String subtitle; final IconData icon; final VoidCallback onTap; const LessonTile({super.key, required this.title, required this.subtitle, required this.icon, required this.onTap}); @override Widget build(BuildContext context) => Card(child: ListTile(onTap: onTap, leading: CircleAvatar(backgroundColor: softPink.withOpacity(.65), child: Icon(icon, color: green)), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)), subtitle: Text(subtitle, style: const TextStyle(fontSize: 10)), trailing: const Icon(Icons.chevron_right, color: green))); }
-class LessonTileStatic extends StatelessWidget { final String title; final String subtitle; final IconData icon; const LessonTileStatic({super.key, required this.title, required this.subtitle, required this.icon}); @override Widget build(BuildContext context) => Card(child: ListTile(leading: CircleAvatar(backgroundColor: softPink.withOpacity(.65), child: Icon(icon, color: green)), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)), subtitle: Text(subtitle, style: const TextStyle(fontSize: 10)))); }
-class StyleCard extends StatelessWidget { final IconData icon; final String title; final String subtitle; final Color color; final String details; const StyleCard({super.key, required this.icon, required this.title, required this.subtitle, required this.color, required this.details}); @override Widget build(BuildContext context) => Card(child: ExpansionTile(leading: CircleAvatar(backgroundColor: color, child: Icon(icon, color: green)), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900, color: green)), subtitle: Text(subtitle, style: const TextStyle(fontSize: 11)), children: [Padding(padding: const EdgeInsets.fromLTRB(18, 0, 18, 16), child: Align(alignment: Alignment.centerLeft, child: Text(details, style: const TextStyle(height: 1.5, fontSize: 12))))])); }
+class _LessonPageState extends State<LessonPage> {
+  int selectedMode = 0;
+  bool isSaved = false;
+
+  final String lessonText =
+      'The water cycle is the continuous movement of water '
+      'between the Earth and the atmosphere. It is powered mainly '
+      'by the Sun and involves evaporation, condensation, and precipitation.';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('The Water Cycle'),
+        actions: [
+          IconButton(
+            icon: Icon(
+              isSaved ? Icons.bookmark : Icons.bookmark_border,
+              color: green,
+            ),
+            onPressed: () {
+              setState(() => isSaved = !isSaved);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    isSaved ? 'Lesson saved!' : 'Lesson removed from saved items.',
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(
+              color: softPink,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Column(
+              children: [
+                Icon(Icons.water_drop, size: 55, color: green),
+                SizedBox(height: 10),
+                Text(
+                  'THE WATER CYCLE',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: green,
+                  ),
+                ),
+                Text('Science • Sample Lesson'),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          const Text(
+            'Choose how you want to study:',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+          ),
+          const SizedBox(height: 12),
+          SegmentedButton<int>(
+            segments: const [
+              ButtonSegment(
+                value: 0,
+                icon: Icon(Icons.visibility),
+                label: Text('Visual'),
+              ),
+              ButtonSegment(
+                value: 1,
+                icon: Icon(Icons.volume_up),
+                label: Text('Audio'),
+              ),
+              ButtonSegment(
+                value: 2,
+                icon: Icon(Icons.notes),
+                label: Text('Notes'),
+              ),
+            ],
+            selected: {selectedMode},
+            onSelectionChanged: (selection) {
+              setState(() => selectedMode = selection.first);
+            },
+          ),
+          const SizedBox(height: 20),
+          if (selectedMode == 0) _visualLesson(),
+          if (selectedMode == 1) _audioLesson(),
+          if (selectedMode == 2) _notesLesson(),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const QuizPage(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.quiz),
+            label: const Text('Take Lesson Quiz'),
+            style: FilledButton.styleFrom(
+              backgroundColor: green,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.all(16),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _visualLesson() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'How the Water Cycle Works',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: const Column(
+            children: [
+              Icon(Icons.wb_sunny, color: Colors.orange, size: 48),
+              Text('1. Evaporation'),
+              Icon(Icons.arrow_downward, color: green),
+              Icon(Icons.cloud, color: Colors.blueGrey, size: 48),
+              Text('2. Condensation'),
+              Icon(Icons.arrow_downward, color: green),
+              Icon(Icons.water_drop, color: Colors.blue, size: 48),
+              Text('3. Precipitation'),
+              Icon(Icons.arrow_downward, color: green),
+              Icon(Icons.water, color: Colors.blue, size: 48),
+              Text('4. Collection'),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(lessonText),
+      ],
+    );
+  }
+
+  Widget _audioLesson() {
+    return Card(
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            const Icon(Icons.headphones, size: 55, color: green),
+            const SizedBox(height: 12),
+            const Text(
+              'Audio Learning',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            Text(lessonText),
+            const SizedBox(height: 12),
+            const Text(
+              'Audio playback is not connected in this prototype.',
+              style: TextStyle(color: Colors.grey, fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _notesLesson() {
+    return Card(
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Study Notes',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'THE WATER CYCLE\n\n'
+              '• Evaporation: The Sun heats water, turning it into water vapor.\n\n'
+              '• Condensation: Water vapor cools and forms clouds.\n\n'
+              '• Precipitation: Water falls as rain, snow, or hail.\n\n'
+              '• Collection: Water gathers in rivers, lakes, and oceans.',
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Remember: The water cycle repeats continuously.',
+              style: TextStyle(
+                color: green,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// QUIZ PAGE
+
+class QuizPage extends StatefulWidget {
+  const QuizPage({super.key});
+
+  @override
+  State<QuizPage> createState() => _QuizPageState();
+}
+
+class _QuizPageState extends State<QuizPage> {
+  int currentQuestion = 0;
+  int? selectedAnswer;
+  int score = 0;
+  bool answered = false;
+
+  final List<Map<String, dynamic>> questions = [
+    {
+      'question': 'What mainly powers the water cycle?',
+      'answers': ['The Moon', 'The Sun', 'The Wind', 'The Soil'],
+      'correct': 1,
+    },
+    {
+      'question': 'What happens during evaporation?',
+      'answers': [
+        'Water turns into vapor',
+        'Clouds form',
+        'Rain falls',
+        'Water freezes',
+      ],
+      'correct': 0,
+    },
+    {
+      'question': 'What forms when water vapor cools?',
+      'answers': ['Rivers', 'Oceans', 'Clouds', 'Mountains'],
+      'correct': 2,
+    },
+    {
+      'question': 'What is precipitation?',
+      'answers': [
+        'Water becoming vapor',
+        'Water falling from clouds',
+        'Water becoming clouds',
+        'Water flowing underground',
+      ],
+      'correct': 1,
+    },
+    {
+      'question': 'Where does collected water gather?',
+      'answers': [
+        'Only in clouds',
+        'Only in the atmosphere',
+        'Rivers, lakes, and oceans',
+        'Only in mountains',
+      ],
+      'correct': 2,
+    },
+  ];
+
+  void nextQuestion() {
+    if (selectedAnswer == questions[currentQuestion]['correct']) {
+      score++;
+    }
+
+    if (currentQuestion < questions.length - 1) {
+      setState(() {
+        currentQuestion++;
+        selectedAnswer = null;
+        answered = false;
+      });
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => QuizResultPage(
+            score: score,
+            total: questions.length,
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final question = questions[currentQuestion];
+    final answers = question['answers'] as List<String>;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Lesson Quiz')),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Question ${currentQuestion + 1} of ${questions.length}',
+              style: const TextStyle(
+                color: green,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 12),
+            LinearProgressIndicator(
+              value: (currentQuestion + 1) / questions.length,
+              color: pink,
+              backgroundColor: softPink,
+              minHeight: 8,
+            ),
+            const SizedBox(height: 28),
+            Text(
+              question['question'] as String,
+              style: const TextStyle(
+                fontSize: 21,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Expanded(
+              child: ListView.builder(
+                itemCount: answers.length,
+                itemBuilder: (context, index) {
+                  return Card(
+                    color: selectedAnswer == index
+                        ? softPink
+                        : Colors.white,
+                    child: RadioListTile<int>(
+                      value: index,
+                      groupValue: selectedAnswer,
+                      activeColor: green,
+                      title: Text(answers[index]),
+                      onChanged: answered
+                          ? null
+                          : (value) {
+                              setState(() {
+                                selectedAnswer = value;
+                                answered = true;
+                              });
+                            },
+                    ),
+                  );
+                },
+              ),
+            ),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: selectedAnswer == null ? null : nextQuestion,
+                style: FilledButton.styleFrom(
+                  backgroundColor: green,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.all(16),
+                ),
+                child: Text(
+                  currentQuestion == questions.length - 1
+                      ? 'Finish Quiz'
+                      : 'Next Question',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// QUIZ RESULT
+
+class QuizResultPage extends StatelessWidget {
+  final int score;
+  final int total;
+
+  const QuizResultPage({
+    super.key,
+    required this.score,
+    required this.total,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final percentage = (score / total * 100).round();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Quiz Results')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.emoji_events, color: pink, size: 80),
+              const SizedBox(height: 20),
+              const Text(
+                'Quiz Completed!',
+                style: TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                '$score / $total',
+                style: const TextStyle(
+                  fontSize: 45,
+                  fontWeight: FontWeight.bold,
+                  color: green,
+                ),
+              ),
+              Text(
+                '$percentage%',
+                style: const TextStyle(fontSize: 22, color: green),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                percentage >= 80
+                    ? 'Great job! Keep learning!'
+                    : 'Keep practicing. You can do it!',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 28),
+              FilledButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                style: FilledButton.styleFrom(
+                  backgroundColor: green,
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Back to Lesson'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// REUSABLE COMPONENTS
+
+class SectionHeading extends StatelessWidget {
+  final String title;
+
+  const SectionHeading({
+    super.key,
+    required this.title,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: const TextStyle(
+        fontSize: 19,
+        fontWeight: FontWeight.bold,
+        color: ink,
+      ),
+    );
+  }
+}
+
+class StatCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String value;
+
+  const StatCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+        child: Column(
+          children: [
+            Icon(icon, color: pink, size: 25),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+                color: green,
+              ),
+            ),
+            Text(
+              title,
+              style: const TextStyle(fontSize: 11),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class LessonTile extends StatelessWidget {
+  final String title;
+  final String subject;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const LessonTile({
+    super.key,
+    required this.title,
+    required this.subject,
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Colors.white,
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: softPink,
+          child: Icon(icon, color: green),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(subject),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
+class StyleCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+
+  const StyleCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.description,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CircleAvatar(
+              backgroundColor: softPink,
+              child: Icon(icon, color: green),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(description),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ProgressItem extends StatelessWidget {
+  final String subject;
+  final double score;
+  final String grade;
+
+  const ProgressItem({
+    super.key,
+    required this.subject,
+    required this.score,
+    required this.grade,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    subject,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                Text(
+                  grade,
+                  style: const TextStyle(
+                    color: green,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            LinearProgressIndicator(
+              value: score,
+              minHeight: 8,
+              backgroundColor: softPink,
+              color: pink,
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
